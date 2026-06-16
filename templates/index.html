@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub</title>
+    <meta name="description" content="A beautiful dashboard to search, filter, and track Google BigQuery releases and feature updates.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Background glow elements for aesthetics -->
+    <div class="glow-sphere sphere-1"></div>
+    <div class="glow-sphere sphere-2"></div>
+
+    <div class="app-container">
+        <!-- Sidebar or Header Panel -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database animate-pulse-slow"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span class="badge badge-accent">Release Notes Hub</span>
+                </div>
+            </div>
+            
+            <p class="tagline">Stay up-to-date with the latest features, improvements, and deprecations in Google Cloud BigQuery.</p>
+            
+            <!-- Quick Stats Area -->
+            <div class="stats-grid">
+                <div class="stat-card" id="stat-total">
+                    <div class="stat-icon"><i class="fa-solid fa-list-check"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Notes</span>
+                        <h3 class="stat-value">-</h3>
+                    </div>
+                </div>
+                <div class="stat-card" id="stat-features">
+                    <div class="stat-icon feat"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Features</span>
+                        <h3 class="stat-value">-</h3>
+                    </div>
+                </div>
+                <div class="stat-card" id="stat-changes">
+                    <div class="stat-icon chang"><i class="fa-solid fa-sliders"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Changes</span>
+                        <h3 class="stat-value">-</h3>
+                    </div>
+                </div>
+                <div class="stat-card" id="stat-fixes">
+                    <div class="stat-icon fix"><i class="fa-solid fa-bug-slash"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-label">Fixes & Other</span>
+                        <h3 class="stat-value">-</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer / Info inside header column for layouts -->
+            <div class="header-footer">
+                <div class="cache-status" id="cache-info">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i> Loading data...
+                </div>
+                <div class="theme-toggle-wrapper">
+                    <span>Theme</span>
+                    <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Feed and Filtering Panel -->
+        <main class="app-main">
+            <!-- Filter & Search Toolbar -->
+            <section class="toolbar-section">
+                <div class="search-bar-wrapper">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="search-input" placeholder="Search releases by feature, keywords, or SQL syntax..." autocomplete="off">
+                    <button id="clear-search-btn" class="clear-btn" style="display: none;">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="filters-row">
+                    <div class="filter-group">
+                        <span class="filter-label"><i class="fa-solid fa-filter"></i> Category:</span>
+                        <div class="filter-tabs" id="category-filters">
+                            <button class="filter-tab active" data-category="all">All</button>
+                            <button class="filter-tab" data-category="new">Features</button>
+                            <button class="filter-tab" data-category="changed">Changes</button>
+                            <button class="filter-tab" data-category="deprecated">Deprecations</button>
+                            <button class="filter-tab" data-category="fixed">Fixes</button>
+                        </div>
+                    </div>
+
+                    <div class="sort-group">
+                        <span class="filter-label"><i class="fa-solid fa-sort"></i> Order:</span>
+                        <button id="sort-order-btn" class="action-btn" data-order="desc">
+                            <span>Newest First</span>
+                            <i class="fa-solid fa-arrow-down-short-wide"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Active Filters Indicators -->
+            <div class="active-filters" id="active-filters-summary" style="display: none;">
+                <span>Active filters:</span>
+                <div class="chips" id="filter-chips"></div>
+                <button class="text-btn-accent" id="reset-all-filters">Clear all</button>
+            </div>
+
+            <!-- Timeline / Release List Section -->
+            <section class="notes-section">
+                <div class="loading-state" id="loading-spinner">
+                    <div class="spinner"></div>
+                    <p>Fetching BigQuery release notes...</p>
+                </div>
+
+                <div class="error-state" id="error-message" style="display: none;">
+                    <div class="error-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <h3>Failed to Load Feed</h3>
+                    <p id="error-text">An error occurred while fetching the release notes. Please try again later.</p>
+                    <button class="btn btn-primary" id="retry-btn">
+                        <i class="fa-solid fa-rotate-right"></i> Retry
+                    </button>
+                </div>
+
+                <div class="empty-state" id="empty-state" style="display: none;">
+                    <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+                    <h3>No Releases Found</h3>
+                    <p>No results match your search and filter criteria. Try adjusting your query or filters.</p>
+                    <button class="btn btn-secondary" id="clear-filters-btn">Clear Search & Filters</button>
+                </div>
+
+                <!-- The Timeline Container -->
+                <div class="timeline-container" id="releases-timeline" style="display: none;">
+                    <div class="timeline-line"></div>
+                    <div id="releases-list">
+                        <!-- Release cards will be dynamically injected here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
